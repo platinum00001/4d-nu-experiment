@@ -9,7 +9,7 @@ html,body{margin:0;height:100%;background:#06070a;color:#d9d6cc;font:12px/1.55 u
 #ui{position:fixed;left:12px;bottom:12px;background:rgba(8,10,16,.78);border:1px solid rgba(255,255,255,.08);padding:8px 12px;border-radius:6px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 48px)}
 #ui label{display:flex;gap:6px;align-items:center}input[type=range]{accent-color:#f0c96e;width:120px}
 button{background:transparent;color:#f0c96e;border:1px solid rgba(240,201,110,.5);border-radius:4px;padding:3px 9px;font:inherit;cursor:pointer}
-@media (max-width:560px){#hud{font-size:10px;padding:7px 9px}#ui{font-size:11px}}
+@media (max-width:560px){#hud{font-size:9px;padding:6px 8px;line-height:1.4}#ui{font-size:11px}}
 </style></head><body>
 <canvas id="c"></canvas><div id="hud"></div>
 <div id="ui"><button id="restart">restart</button><span>inner radius shrinks to r<sub>min</sub>; deformation slows and freezes</span></div>
@@ -128,13 +128,13 @@ function frame(now){
   drawPoly(V,rIn,view,10,1.4);
   if(BG){requestAnimationFrame(frame);return;}
   // inset: innermost shell × (R/r)
-  const ins=Math.min(W,H)*0.30, ix=W-ins*0.5-14, iy=H-ins*0.5-14;
+  const NARROW=W<600; const ins=Math.min(W,H)*(NARROW?0.36:0.30), ix=W-ins*0.5-(NARROW?8:14), iy=NARROW?(ins*0.5+8):(H-ins*0.5-14);
   ctx.fillStyle="rgba(8,10,16,0.82)";ctx.strokeStyle="rgba(240,201,110,0.35)";ctx.lineWidth=1;ctx.beginPath();ctx.rect(ix-ins/2,iy-ins/2,ins,ins);ctx.fill();ctx.stroke();
   ctx.save();ctx.beginPath();ctx.rect(ix-ins/2,iy-ins/2,ins,ins);ctx.clip();
   const iv={cx:ix,cy:iy,s:ins*0.30,ref:1};drawShell(1,iv,0.25,40);drawPoly(V,1,iv,12,1.6);ctx.restore();
   ctx.fillStyle="rgba(240,201,110,0.9)";ctx.font="11px ui-monospace,Menlo,monospace";ctx.textAlign="left";
-  ctx.fillText(`inner shell × ${fmt(R/rIn,1)}`,ix-ins/2+8,iy-ins/2+16);
-  if(frozen){ctx.fillText("FROZEN · r = r_min",ix-ins/2+8,iy+ins/2-10);}
+  ctx.fillText(NARROW?`×${fmt(R/rIn,1)}`:`inner shell × ${fmt(R/rIn,1)}`,ix-ins/2+8,iy-ins/2+16);
+  if(frozen){ctx.fillText(NARROW?"FROZEN":"FROZEN · r = r_min",ix-ins/2+8,iy+ins/2-10);}
   // HUD numbers
   const s=rIn/R, Lin=perimeterUnit(V)*rIn, Ain=2*Math.PI*Math.PI*rIn**3;
   const Vout=polyUnit(SIDES,0,0), Lout=perimeterUnit(Vout)*R, Aout=2*Math.PI*Math.PI*R**3;
