@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The 4D Nu Experiment — π · τ · ν</title>
+<meta name="description" content="James Sweet's 4D Nu Experiment: π, τ and a proposed ν as a dimensional ladder of circle constants, visualized as a polygon collapsing on the innermost shell of a 4D hypersphere.">
+<meta name="theme-color" content="#06070a">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The 4D Nu Experiment — π · τ · ν">
+<meta property="og:description" content="A dimensional ladder of circle constants, traced on a shrinking 3-sphere. What π looks like at its smallest form.">
+<meta property="og:url" content="https://platinum00001.github.io/4d-nu-experiment/">
+<meta property="og:image" content="https://platinum00001.github.io/4d-nu-experiment/img/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://platinum00001.github.io/4d-nu-experiment/img/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+<style>
+:root{--bg:#06070a;--ink:#e6e2d6;--dim:#9a978e;--faint:#2a2c33;--gold:#f0c96e;--blue:#8fa3cf;--max:760px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(240,201,110,.35)}a:hover{border-color:var(--gold)}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+.wide{max-width:1120px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:5;background:rgba(6,7,10,.82);backdrop-filter:blur(8px);border-bottom:1px solid var(--faint)}
+nav .wide{display:flex;justify-content:space-between;align-items:center;height:52px;font:500 12px/1 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+nav a{border:0;color:var(--dim);margin-left:18px}nav a:hover{color:var(--gold)}
+nav .brand{color:var(--gold);margin:0}
+@media (max-width:640px){nav .links a:not(:last-child){display:none}}
+header{position:relative;min-height:92vh;display:flex;align-items:center;overflow:hidden;border-bottom:1px solid var(--faint)}
+header iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:.55;pointer-events:none}
+header .veil{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 50%,rgba(6,7,10,.92) 0,rgba(6,7,10,.6) 45%,rgba(6,7,10,.2) 80%)}
+header .wide{position:relative;width:100%}
+.kicker{font:500 12px/1 "IBM Plex Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;letter-spacing:.005em;line-height:1.1}
+h1{font-size:clamp(46px,8vw,96px);margin:18px 0 18px}
+h1 em{color:var(--gold);font-style:italic}
+.hook{font-size:clamp(18px,2.2vw,22px);color:#c9c5ba;max-width:560px}
+.cta{margin-top:30px;display:flex;gap:14px;flex-wrap:wrap}
+.btn{font:500 13px/1 "IBM Plex Mono",monospace;letter-spacing:.06em;padding:12px 16px;border:1px solid rgba(240,201,110,.5);border-radius:4px}
+.btn.ghost{border-color:var(--faint);color:var(--ink)}
+section{padding:96px 0;border-bottom:1px solid var(--faint)}
+h2{font-size:clamp(34px,5vw,52px);margin:10px 0 24px}
+h3{font-size:26px;margin:0 0 6px}
+p{margin:0 0 18px}.dim{color:var(--dim)}
+.ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--faint);border:1px solid var(--faint);margin:34px 0}
+.rung{background:var(--bg);padding:26px 22px}
+.rung .sym{font:italic 64px/1 "Cormorant Garamond",serif;color:var(--gold)}
+.rung .dimn{font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin:12px 0 10px}
+.rung p{font-size:15px;color:#c9c5ba;margin:0}
+.rung.prop{background:linear-gradient(180deg,rgba(240,201,110,.06),transparent)}
+@media (max-width:720px){.ladder{grid-template-columns:1fr}}
+.math{background:#0b0c11;border:1px solid var(--faint);border-left:2px solid var(--gold);padding:18px 22px;margin:22px 0;overflow-x:auto}
+.note{font-size:14px;color:var(--dim);border-top:1px dashed var(--faint);padding-top:14px;margin-top:22px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:18px 0}
+td,th{padding:9px 10px;border-bottom:1px solid var(--faint);text-align:left}th{font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.sims{display:grid;gap:40px;margin-top:40px}
+.sim{border:1px solid var(--faint);background:#08090d}
+.sim iframe{display:block;width:100%;aspect-ratio:16/10;border:0;background:#06070a}
+.sim .cap{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:16px 18px;flex-wrap:wrap}
+.sim .cap p{margin:4px 0 0;font-size:15px;color:var(--dim)}
+.sim .num{font:500 11px/1 "IBM Plex Mono",monospace;color:var(--gold);letter-spacing:.14em}
+@media (max-width:640px){.sim iframe{aspect-ratio:3/4}}
+figure{margin:40px 0 0}
+figure img{display:block;width:100%;max-width:720px;margin:0 auto;border:1px solid var(--faint)}
+figcaption{text-align:center;font:400 13px/1.6 "IBM Plex Mono",monospace;color:var(--dim);margin-top:14px}
+.sacred{text-align:center}
+.sacred blockquote{font:italic clamp(28px,4.4vw,44px)/1.25 "Cormorant Garamond",serif;color:var(--gold);margin:30px auto;max-width:680px}
+.sacred p{max-width:620px;margin-left:auto;margin-right:auto}
+footer{padding:48px 0 64px;font:400 13px/1.8 "IBM Plex Mono",monospace;color:var(--dim)}
+footer .wide{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<nav><div class="wide"><a class="brand" href="#top">ν · 4D Nu Experiment</a><span class="links"><a href="#ladder">Ladder</a><a href="#math">Math</a><a href="#sims">Simulations</a><a href="#sacred">Sacred</a></span></div></nav>
+
+<header id="top">
+  <iframe src="sims/nu-4d-simulation.html?bg=1" title="background simulation" loading="eager" tabindex="-1" aria-hidden="true"></iframe>
+  <div class="veil"></div>
+  <div class="wide">
+    <div class="kicker">An experiment by James Sweet</div>
+    <h1>The 4D <em>Nu</em><br>Experiment</h1>
+    <p class="hook">π lives in the plane. τ is a full turn. ν is the next rung up — the circle constant of a four-dimensional sphere — and this is what happens to a shape traced on it as the sphere shrinks toward nothing.</p>
+    <div class="cta"><a class="btn" href="#sims">Run the simulations</a><a class="btn ghost" href="#math">Read the math</a></div>
+  </div>
+</header>
+
+<section id="ladder"><div class="wrap">
+  <div class="kicker">I · The dimensional ladder</div>
+  <h2>Three constants, one circle, climbing dimensions</h2>
+  <p>Every round thing carries a constant that converts its radius into its size. In the plane that constant is π. Measure a full rotation instead of a half and you get τ = 2π. Go up to four dimensions and the boundary of a ball is a <em>3-sphere</em> — the experiment proposes calling its constant <b>ν</b> (nu).</p>
+  <div class="ladder">
+    <div class="rung"><div class="sym">π</div><div class="dimn">2D · the disk</div><p>Area of a disk: \(\pi r^2\). The half-turn constant, ≈ 3.14159.</p></div>
+    <div class="rung"><div class="sym">τ</div><div class="dimn">1-sphere · full rotation</div><p>Circumference of a circle: \(\tau r = 2\pi r\). One whole turn, ≈ 6.28319.</p></div>
+    <div class="rung prop"><div class="sym">ν</div><div class="dimn">3-sphere · proposed</div><p>Boundary of a 4-ball: \(\nu r^3\) with \(\nu = 2\pi^2\) ≈ 19.7392. James's proposed name for the 4D rung.</p></div>
+  </div>
+  <p class="dim">ν is James Sweet's proposed notation and framing, not a standard constant. The underlying quantity, \(2\pi^2\), is the well-known surface coefficient of the 3-sphere.</p>
+</div></section>
+
+<section id="math"><div class="wrap">
+  <div class="kicker">II · The math</div>
+  <h2>Shells of a hypersphere</h2>
+  <p>A 4-dimensional ball of radius \(r\) is bounded by a 3-sphere \(S^3\). Its “surface” is itself three-dimensional, and its size grows with the cube of the radius:</p>
+  <div class="math">$$\operatorname{vol}_3\!\left(S^3_r\right) = 2\pi^2 r^3 = \nu\, r^3, \qquad \operatorname{vol}_4\!\left(B^4_r\right) = \frac{\pi^2}{2}\, r^4 .$$</div>
+  <p>Differentiate the ball's volume and you recover the shell: \(\tfrac{d}{dr}\tfrac{\pi^2}{2}r^4 = 2\pi^2 r^3\) — exactly as \(\tfrac{d}{dr}\pi r^2 = 2\pi r\) gives the circle from the disk. Stacking those shells at radii \(r_1 > r_2 > \dots > r_5\) gives the concentric slices you see in the simulations.</p>
+
+  <h3>Edge per content</h3>
+  <p>Trace a polygon on the shell of radius \(r\). Its edges are arcs of great circles, so the total edge length scales with the <em>first</em> power of \(r\), while the shell's content scales with the <em>third</em>:</p>
+  <div class="math">$$L(r) = r\sum_{i=1}^{n}\theta_i \;\propto\; r, \qquad \rho(r) = \frac{L(r)}{2\pi^2 r^3} = \frac{\sum\theta_i}{2\pi^2}\; r^{-2}.$$</div>
+  <p>The exponent is just the difference of dimensions: edges are 1-dimensional, the shell is 3-dimensional, so \(1-3=-2\). Halve the radius and each unit of shell carries four times as much edge. Compared with the outer shell, the inner shell's edge density is \((R/r)^2\) times higher — the HUD shows this ratio live.</p>
+
+  <h3>The one-over-r blowup</h3>
+  <p>Now give the space a smallest resolvable length \(\ell\). Measured against an edge, that fixed grain is a fraction \(\ell / L \propto 1/r\) — equivalently, it subtends an angle \(\ell/r\) on the shell. This is the <b>one-over-r blowup</b>: a fixed tick of resolution becomes a bigger and bigger bite out of each edge as the shell shrinks (\(0-1=-1\): a point-sized grain against a 1-dimensional edge).</p>
+  <div class="math">$$\theta_{\text{deform}}(r) = \kappa\,\frac{\ell}{r}, \qquad r \to r_{\min} = \ell \;\Rightarrow\; \theta_{\text{deform}} \to \kappa .$$</div>
+  <p>In the simulations each vertex is jostled by an angle proportional to \(\ell/r\). On big shells the polygon barely wobbles; near \(r_{\min}\) the jitter reaches order one radian and the regular polygon collapses into an asymmetric blob. At \(r_{\min}\) nothing smaller can be resolved, so the shape freezes.</p>
+  <table>
+    <tr><th>Quantity</th><th>Scales as</th><th>Why</th></tr>
+    <tr><td>Shell content \(2\pi^2 r^3\)</td><td>\(r^3\)</td><td>3-dimensional boundary</td></tr>
+    <tr><td>Polygon edge length</td><td>\(r\)</td><td>1-dimensional arcs</td></tr>
+    <tr><td>Edge per content</td><td>\(r^{-2}\)</td><td>\(1-3\)</td></tr>
+    <tr><td>Resolution grain per edge, \(\ell/r\)</td><td>\(r^{-1}\)</td><td>\(0-1\) — the blowup that drives deformation</td></tr>
+  </table>
+  <p class="note">Modeling note: the 2π² shell area, the π²/2 r⁴ ball volume and the r⁻² / r⁻¹ scalings are standard geometry. The resolution floor ℓ, the deformation law θ = κℓ/r and the freeze at r<sub>min</sub> are the experiment's hypotheses — a visual model, not established physics.</p>
+</div></section>
+
+<section id="sims"><div class="wide">
+  <div class="wrap" style="padding:0">
+    <div class="kicker">III · Simulations</div>
+    <h2>Watch it collapse</h2>
+    <p>Five concentric 3-sphere slices, rotated through 4D (the xw, yz and zw planes) and projected down to your screen. The gold polygon lives on the innermost shell; the inset magnifies that shell by \(R/r\) so you can see its shape at any scale.</p>
+  </div>
+  <div class="sims">
+    <div class="sim"><iframe src="sims/nu-4d-simulation.html" title="Five shells, triangle" loading="lazy" allowfullscreen></iframe>
+      <div class="cap"><div><div class="num">SIM 01</div><h3>Five shells · deforming triangle</h3><p>The inner shell breathes in and out. HUD tracks scale factor, shell area and inner-vs-outer edge density. Drag r<sub>inner</sub> to take control.</p></div><a class="btn" href="sims/nu-4d-simulation.html" target="_blank" rel="noopener">Fullscreen ↗</a></div></div>
+    <div class="sim"><iframe src="sims/nu-4d-polygon.html" title="Polygon variant" loading="lazy" allowfullscreen></iframe>
+      <div class="cap"><div><div class="num">SIM 02</div><h3>Polygon variant · more sides</h3><p>Same shells, a 3–24-sided polygon. More vertices make the collapse read as a continuous curve — the polygon approaching its circle, then losing it.</p></div><a class="btn" href="sims/nu-4d-polygon.html" target="_blank" rel="noopener">Fullscreen ↗</a></div></div>
+    <div class="sim"><iframe src="sims/nu-4d-freeze.html" title="Freeze frame" loading="lazy" allowfullscreen></iframe>
+      <div class="cap"><div><div class="num">SIM 03</div><h3>Freeze frame · approach to r<sub>min</sub></h3><p>The inner radius shrinks to the smallest resolvable size. The deformation clock slows as \(r \to r_{\min}\) and stops — the shape is held. ~26 s; press restart to replay.</p></div><a class="btn" href="sims/nu-4d-freeze.html" target="_blank" rel="noopener">Fullscreen ↗</a></div></div>
+  </div>
+  <figure>
+    <img src="img/nu-collapsed-still.jpg" alt="The frozen collapsed polygon: an asymmetric golden blob on the innermost 3-sphere shell" width="1600" height="1600" loading="lazy">
+    <figcaption>The collapsed frame · seven-sided polygon frozen at r = r<sub>min</sub> · <a href="img/nu-collapsed-still.png">full-resolution PNG</a></figcaption>
+  </figure>
+</div></section>
+
+<section id="sacred" class="sacred"><div class="wrap">
+  <div class="kicker">IV · Sacred geometry</div>
+  <h2>The smallest circle</h2>
+  <blockquote>“What π looks like at its smallest form.”</blockquote>
+  <p>Sacred geometry has always treated the circle as the sign of the whole — no beginning, no end, perfectly even. This experiment asks what is left of that perfection when the circle is pushed down to the finest grain space will allow.</p>
+  <p>The answer the simulation gives is not a point and not a perfect ring. It is a lopsided, singular shape — each run its own — fixed at the edge of resolution. Not a flaw in the circle, but its fingerprint: the form π takes when there is no longer room to be round.</p>
+  <p class="dim">Keep the still as an object. Every seed freezes into a different one.</p>
+</div></section>
+
+<footer><div class="wide">
+  <span>© 2026 James Sweet · The 4D Nu Experiment · Nov 29, 2026</span>
+  <span>ν is a proposed concept · <a href="https://github.com/platinum00001/4d-nu-experiment">source on GitHub</a></span>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Five Shells · Triangle · 4D Nu Experiment</title>
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<style>
+html,body{margin:0;height:100%;background:#06070a;color:#d9d6cc;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;left:12px;top:12px;background:rgba(8,10,16,.78);border:1px solid rgba(240,201,110,.25);padding:10px 12px;border-radius:6px;max-width:300px;white-space:nowrap}
+#hud b{color:#f0c96e;font-weight:600;letter-spacing:.04em}.hl{color:#f0c96e}
+#ui{position:fixed;left:12px;bottom:12px;background:rgba(8,10,16,.78);border:1px solid rgba(255,255,255,.08);padding:8px 12px;border-radius:6px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 48px)}
+#ui label{display:flex;gap:6px;align-items:center}input[type=range]{accent-color:#f0c96e;width:120px}
+button{background:transparent;color:#f0c96e;border:1px solid rgba(240,201,110,.5);border-radius:4px;padding:3px 9px;font:inherit;cursor:pointer}
+@media (max-width:560px){#hud{font-size:10px;padding:7px 9px}#ui{font-size:11px}}
+</style></head><body>
+<canvas id="c"></canvas><div id="hud"></div>
+<div id="ui"><label>r<sub>inner</sub> <input id="rin" type="range" min="0.06" max="0.38" step="0.002" value="0.3"></label><button id="auto">auto</button><span>drag to shrink the inner shell</span></div>
+<script>window.NU_CFG={"mode": "breathe", "sides": 3, "title": "\u03bd \u00b7 FIVE SHELLS \u00b7 TRIANGLE", "seed": 7};</script>
+<script>
+/* Nu 4D engine — concentric 3-sphere slices of a 4D hypersphere, projected 4D→3D→2D.
+   Concept: James Sweet's "4D Nu Experiment". Self-contained, no dependencies. */
+(function(){
+"use strict";
+const CFG = Object.assign({mode:"breathe", sides:3, sidesSlider:false, title:"", seed:7}, window.NU_CFG||{});
+const qs = new URLSearchParams(location.search);
+if (qs.get("sides")) CFG.sides = Math.max(3, Math.min(48, +qs.get("sides")|0));
+const STILL = qs.get("still")==="1";
+const BG = qs.get("bg")==="1";
+if (BG) { ["hud","ui"].forEach(id=>{const e=document.getElementById(id); if(e) e.style.display="none";}); }
+if (STILL) { CFG.mode = "freeze"; document.addEventListener("DOMContentLoaded",()=>{}); ["hud","ui"].forEach(id=>{const e=document.getElementById(id); if(e) e.style.display="none";}); }
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+let W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(window.devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+window.addEventListener("resize",resize);resize();
+
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const R = 1;                       // outer shell radius
+const SHELLS = [1.0, 0.8, 0.6, 0.4];  // fixed outer slices; 5th (innermost) is dynamic
+const R_MIN = 0.06;                // smallest resolvable radius (the "ℓ" floor)
+const ELL = R_MIN;                 // resolution length
+const KAPPA = 1.25;                // angular deformation at r = ℓ
+
+// ----- 4D geometry -----
+function rot(p,i,j,a){const c=Math.cos(a),s=Math.sin(a),x=p[i],y=p[j];p[i]=c*x-s*y;p[j]=s*x+c*y;}
+let A1=0,A2=0,A3=0;
+function rot4(p){const q=p.slice();rot(q,0,3,A1);rot(q,1,2,A2);rot(q,2,3,A3);return q;}
+function norm(v){const l=Math.hypot(v[0],v[1],v[2],v[3])||1;return [v[0]/l,v[1]/l,v[2]/l,v[3]/l];}
+function slerp(a,b,t){let d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3];d=Math.max(-1,Math.min(1,d));const w=Math.acos(d);if(w<1e-6)return a.slice();const s=Math.sin(w),ka=Math.sin((1-t)*w)/s,kb=Math.sin(t*w)/s;return [a[0]*ka+b[0]*kb,a[1]*ka+b[1]*kb,a[2]*ka+b[2]*kb,a[3]*ka+b[3]*kb];}
+function angle(a,b){let d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3];return Math.acos(Math.max(-1,Math.min(1,d)));}
+// view: 4D->3D perspective (w toward viewer), fixed 3D tilt, 3D->2D perspective
+const TILT=0.42;
+function proj(p,view){const d4=2.8*view.ref;const k4=d4/(d4-p[3]);let x=p[0]*k4,y=p[1]*k4,z=p[2]*k4;
+  const c=Math.cos(TILT),s=Math.sin(TILT);const y2=c*y-s*z,z2=s*y+c*z;const d3=5*view.ref;const k3=d3/(d3-z2);
+  return [view.cx+x*k3*view.s, view.cy-y2*k3*view.s, k4*k3];}
+// Hopf coordinates on S^3 of radius r
+function hopf(r,eta,x1,x2){const se=Math.sin(eta),ce=Math.cos(eta);return [r*Math.cos(x1)*se,r*Math.sin(x1)*se,r*Math.cos(x2)*ce,r*Math.sin(x2)*ce];}
+const ETAS=[Math.PI/7,Math.PI/4,5*Math.PI/14], LOOPS=6, SEG=56;
+function drawShell(r,view,alpha,hue){
+  ctx.beginPath();
+  for(const eta of ETAS){for(let m=0;m<LOOPS;m++){const f=2*Math.PI*m/LOOPS;
+    for(let pass=0;pass<2;pass++){for(let i=0;i<=SEG;i++){const t=2*Math.PI*i/SEG;
+      const P=pass?hopf(r,eta,f,t):hopf(r,eta,t,f);const q=proj(rot4(P),view);
+      if(i===0)ctx.moveTo(q[0],q[1]);else ctx.lineTo(q[0],q[1]);}}}}
+  ctx.strokeStyle=`hsla(${hue},70%,78%,${alpha})`;ctx.lineWidth=0.7;ctx.stroke();
+}
+// ----- polygon on innermost shell -----
+const rand=rng(CFG.seed);
+let PH=[];function seedPhases(n){PH=[];for(let i=0;i<n;i++){const a=[];for(let k=0;k<4;k++){const b=[];for(let m=0;m<3;m++)b.push(rand()*Math.PI*2);a.push(b);}PH.push(a);}}
+let SIDES=CFG.sides;seedPhases(48);
+const OM=[0.61,1.37,2.23];
+function baseVert(i,n){const th=2*Math.PI*i/n;return [Math.cos(th)*0.92,Math.sin(th)*0.92,0.25*Math.sin(2*th),0.3];}
+function polyUnit(n,amp,tau){const V=[];for(let i=0;i<n;i++){const u=norm(baseVert(i,n));const v=[0,0,0,0];
+  for(let k=0;k<4;k++){let s=0;for(let m=0;m<3;m++)s+=Math.sin(OM[m]*tau+PH[i][k][m])/(m+1);v[k]=s*0.55;}
+  V.push(norm([u[0]+amp*v[0],u[1]+amp*v[1],u[2]+amp*v[2],u[3]+amp*v[3]]));}return V;}
+function perimeterUnit(V){let L=0;for(let i=0;i<V.length;i++)L+=angle(V[i],V[(i+1)%V.length]);return L;}
+function drawPoly(V,r,view,glow,lw){
+  const pts=[];for(let i=0;i<V.length;i++){const a=V[i],b=V[(i+1)%V.length];const n=18;
+    for(let j=0;j<n;j++){const p=slerp(a,b,j/n);pts.push(proj(rot4([p[0]*r,p[1]*r,p[2]*r,p[3]*r]),view));}}
+  ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();
+  ctx.fillStyle="rgba(232,194,106,0.10)";ctx.fill("evenodd");
+  ctx.shadowColor="rgba(240,200,110,0.9)";ctx.shadowBlur=glow;ctx.strokeStyle="#f0c96e";ctx.lineWidth=lw;ctx.stroke();ctx.shadowBlur=0;
+  for(const p of V){const q=proj(rot4([p[0]*r,p[1]*r,p[2]*r,p[3]*r]),view);ctx.beginPath();ctx.arc(q[0],q[1],lw*1.6,0,7);ctx.fillStyle="#fff3d6";ctx.fill();}
+}
+// ----- state / UI -----
+let rIn=0.3, tau=0, frozen=false, t0=performance.now(), last=t0, manual=false, simT=0;
+const hud=document.getElementById("hud");
+const slider=document.getElementById("rin"), sidesEl=document.getElementById("sides"), btn=document.getElementById("restart");
+if(slider){slider.addEventListener("input",()=>{manual=true;rIn=+slider.value;});}
+if(sidesEl){sidesEl.value=SIDES;sidesEl.addEventListener("input",()=>{SIDES=+sidesEl.value;});}
+if(btn){btn.addEventListener("click",()=>{simT=0;tau=0;frozen=false;});}
+const autoBtn=document.getElementById("auto");if(autoBtn)autoBtn.addEventListener("click",()=>{manual=false;});
+const FREEZE_T=26, R0=0.34;
+if(STILL){simT=FREEZE_T+1;}
+
+function step(dt){
+  simT+=dt;
+  A1+=dt*0.21;A2+=dt*0.13;A3+=dt*0.08;
+  if(CFG.mode==="freeze"){
+    const u=Math.min(1,simT/FREEZE_T);const e=1-Math.pow(1-u,1.6);rIn=R0+(R_MIN-R0)*e;
+    const slow=Math.pow(Math.max(0,(rIn-R_MIN)/(R0-R_MIN)),0.7);   // deformation clock slows to zero
+    tau+=dt*1.4*slow; frozen=(u>=1);
+    if(frozen){A1-=dt*0.21*0.85;A2-=dt*0.13*0.85;A3-=dt*0.08*0.85;}
+  } else {
+    if(!manual){rIn=0.24+0.14*Math.sin(simT*0.35);if(slider)slider.value=rIn.toFixed(3);}
+    tau+=dt*1.1;
+  }
+}
+function fmt(x,d=3){return (Math.abs(x)>=1000?x.toExponential(2):x.toFixed(d));}
+function frame(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(!STILL)step(dt);else if(!frame.done){A1=1.1;A2=0.7;A3=0.35;const s=FREEZE_T;simT=0;tau=0;for(let i=0;i<s*60;i++)step(1/60);frame.done=true;}
+  ctx.fillStyle="#06070a";ctx.fillRect(0,0,W,H);
+  const g=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*0.7);g.addColorStop(0,"rgba(40,50,80,0.25)");g.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const amp=Math.min(KAPPA*ELL/rIn, 1.6);       // angular deformation ∝ ℓ / r  (the one-over-r blowup)
+  const V=polyUnit(SIDES,amp,tau);
+  if(STILL){ // sacred still: innermost shell rescaled to fill, frozen blob
+    const view={cx:W/2,cy:H/2,s:Math.min(W,H)*0.30,ref:1};
+    [3.4,2.5,1.75].forEach((r,k)=>drawShell(r,view,0.05+0.03*k,205));
+    drawShell(1,view,0.22,210);
+    drawPoly(V,1,view,28,2.4);
+    ctx.fillStyle="rgba(230,225,210,0.85)";ctx.font="500 15px ui-monospace,Menlo,monospace";ctx.textAlign="center";
+    ctx.fillText("r → r_min   ·   deformation frozen   ·   ν — what π looks like at its smallest form",W/2,H-28);
+    requestAnimationFrame(frame);return;
+  }
+  const mainS=Math.min(W,H)*0.27;
+  const view={cx:W*0.5,cy:H*0.5,s:mainS,ref:1};
+  const hues=[215,205,195,185];
+  SHELLS.forEach((r,k)=>drawShell(r,view,0.10+0.05*k,hues[k]));
+  drawShell(rIn,view,0.55,40);
+  drawPoly(V,rIn,view,10,1.4);
+  if(BG){requestAnimationFrame(frame);return;}
+  // inset: innermost shell × (R/r)
+  const ins=Math.min(W,H)*0.30, ix=W-ins*0.5-14, iy=H-ins*0.5-14;
+  ctx.fillStyle="rgba(8,10,16,0.82)";ctx.strokeStyle="rgba(240,201,110,0.35)";ctx.lineWidth=1;ctx.beginPath();ctx.rect(ix-ins/2,iy-ins/2,ins,ins);ctx.fill();ctx.stroke();
+  ctx.save();ctx.beginPath();ctx.rect(ix-ins/2,iy-ins/2,ins,ins);ctx.clip();
+  const iv={cx:ix,cy:iy,s:ins*0.30,ref:1};drawShell(1,iv,0.25,40);drawPoly(V,1,iv,12,1.6);ctx.restore();
+  ctx.fillStyle="rgba(240,201,110,0.9)";ctx.font="11px ui-monospace,Menlo,monospace";ctx.textAlign="left";
+  ctx.fillText(`inner shell × ${fmt(R/rIn,1)}`,ix-ins/2+8,iy-ins/2+16);
+  if(frozen){ctx.fillText("FROZEN · r = r_min",ix-ins/2+8,iy+ins/2-10);}
+  // HUD numbers
+  const s=rIn/R, Lin=perimeterUnit(V)*rIn, Ain=2*Math.PI*Math.PI*rIn**3;
+  const Vout=polyUnit(SIDES,0,0), Lout=perimeterUnit(Vout)*R, Aout=2*Math.PI*Math.PI*R**3;
+  const rhoIn=Lin/Ain, rhoOut=Lout/Aout;
+  if(hud){hud.innerHTML=
+   `<b>${CFG.title}</b><br>`+
+   `sides n &nbsp;&nbsp;&nbsp;&nbsp;= ${SIDES}<br>`+
+   `r_inner &nbsp;&nbsp;&nbsp;= ${fmt(rIn)} &nbsp;(r_min ${R_MIN})<br>`+
+   `scale s=r/R = ${fmt(s)}<br>`+
+   `S³ area 2π²r³ = ${fmt(Ain,4)}<br>`+
+   `ℓ / r (1/r) &nbsp;= ${fmt(ELL/rIn)}<br>`+
+   `deform θ &nbsp;&nbsp;= ${fmt(amp)} rad<br>`+
+   `edge/content in = ${fmt(rhoIn,2)}<br>`+
+   `edge/content out = ${fmt(rhoOut,3)}<br>`+
+   `<span class="hl">inner ÷ outer = ${fmt(rhoIn/rhoOut,1)}×</span> &nbsp;(≈ (R/r)² = ${fmt((R/rIn)**2,1)})`+
+   (CFG.mode==="freeze"?`<br>clock rate &nbsp;= ${fmt(Math.pow(Math.max(0,(rIn-R_MIN)/(R0-R_MIN)),0.7))}${frozen?' <span class="hl">· FROZEN</span>':''}`:"");}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+
+</script></body></html>
