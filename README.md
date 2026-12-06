@@ -2,7 +2,9 @@
 
 James Sweet's 4D Nu Experiment: π, τ and a proposed ν as a dimensional ladder of circle constants, visualized as a polygon collapsing on the innermost shell of a 4D hypersphere.
 
-**Live:** https://platinum00001.github.io/4d-nu-experiment/
+**Live:** https://nu.healthandwellnessmaps.com/
+
+GitHub Pages fallback: https://platinum00001.github.io/4d-nu-experiment/
 
 - `index.html`: the single-page site (no build step; KaTeX and Google Fonts load from a CDN)
 - `sims/nu-4d-simulation.html`: five concentric 3-sphere slices, 4D rotation, deforming triangle, HUD
